@@ -69,14 +69,10 @@ def clear_cv_data():
 
         close_chroma_db_connection()
 
-        # Check if the chroma folder exists and delete its contents
+        # Delete the entire chroma folder to avoid file lock issues with chroma.sqlite3
         if os.path.exists(chroma_folder):
-            for filename in os.listdir(chroma_folder):
-                file_path = os.path.join(chroma_folder, filename)
-                if os.path.isfile(file_path) or os.path.islink(file_path):
-                    os.unlink(file_path)
-                elif os.path.isdir(file_path):
-                    shutil.rmtree(file_path)
+            shutil.rmtree(chroma_folder)
+        os.makedirs(chroma_folder, exist_ok=True)
         return jsonify({"message": "ChromaDB data cleared successfully"}), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
